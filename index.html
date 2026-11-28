@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pope Christmas</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e9e4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:600 20px/1.3 system-ui,Verdana,sans-serif;
+  background:#f4f6f4;
+  color:#1b1b1b;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+header{
+  position:sticky;top:0;z-index:5;
+  background:#1e9e4a;color:#fff;
+  padding:14px 16px calc(14px + env(safe-area-inset-top));
+  padding-top:calc(14px + env(safe-area-inset-top));
+  box-shadow:0 2px 6px #0003;
+}
+header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
+.hint{font-size:14px;font-weight:500;opacity:.9;margin-top:4px}
+.board{padding:12px 12px 24px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid{
+  display:grid;
+  grid-template-columns: 92px repeat(var(--n), minmax(112px,1fr)) 60px;
+  gap:8px;
+  min-width:min-content;
+  width:100%;
+  align-items:stretch;
+}
+.corner{min-height:56px}
+.giver,.add-col,.person,.cell,.add-person{
+  border:0;border-radius:14px;font:inherit;color:inherit;
+}
+.giver{
+  background:#fff;
+  box-shadow:0 1px 3px #0002;
+  padding:8px 6px;
+  min-height:64px;
+  font-size:16px;
+  font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+  position:relative;
+}
+.giver .edit{
+  position:absolute;top:2px;right:2px;
+  border:0;background:none;font-size:14px;padding:4px;line-height:1;
+}
+.person{
+  background:#fff;
+  box-shadow:0 1px 3px #0002;
+  padding:8px 6px;
+  min-height:88px;
+  font-size:18px;
+  font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+  position:sticky;left:0;z-index:2;
+}
+.person .edit{
+  position:absolute;top:2px;right:2px;
+  border:0;background:none;font-size:14px;padding:4px;line-height:1;
+}
+.add-col{
+  background:#1565c0;color:#fff;
+  font-size:36px;font-weight:700;
+  min-height:64px;
+  box-shadow:0 2px 6px #0003;
+  display:flex;align-items:center;justify-content:center;
+}
+.cell{
+  min-height:88px;
+  padding:10px 8px 28px;
+  text-align:center;
+  font-size:16px;
+  font-weight:600;
+  position:relative;
+  box-shadow:0 1px 3px #0002;
+  word-break:break-word;
+  display:flex;align-items:center;justify-content:center;
+}
+.cell.red{background:#ffcdd2;border:3px solid #c62828;color:#7f1d1d}
+.cell.green{background:#c8e6c9;border:3px solid #1e9e4a;color:#14532d}
+.cell .dot{
+  position:absolute;top:6px;left:8px;font-size:12px;font-weight:700;letter-spacing:.2px;
+}
+.cell .pencil,.cell .search{
+  position:absolute;bottom:2px;
+  border:0;background:#fff8;border-radius:10px;
+  font-size:18px;padding:6px 8px;line-height:1;
+}
+.cell .pencil{right:2px}
+.cell .search{right:36px}
+.cell .tip{display:block;font-size:13px;font-weight:500;margin-top:4px;opacity:.85}
+.cell .txtwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4px}
+
+.add-row{
+  margin:16px 12px 32px;
+}
+.add-person{
+  width:100%;
+  min-height:64px;
+  background:#1e9e4a;color:#fff;
+  font-size:22px;font-weight:700;
+  box-shadow:0 4px 10px #0003;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.add-person span{font-size:36px;line-height:1}
+.sheet{position:fixed;inset:0;background:#0007;z-index:20;overflow-y:auto;padding:16px}
+.sheet[hidden]{display:none}
+.sheet form{background:#fff;border-radius:20px;max-width:520px;margin:24px auto;padding:16px}
+.sheet h2{margin:0 0 10px;font-size:22px}
+.sheet label{display:block;font-size:16px;margin:8px 0 4px}
+.sheet input,.sheet textarea{
+  width:100%;font:600 22px/1.3 system-ui,Verdana,sans-serif;
+  padding:14px;border:3px solid #1e9e4a;border-radius:14px;
+}
+.sheet textarea{min-height:96px;resize:vertical}
+.big{width:100%;font-size:24px;padding:16px;border:0;border-radius:16px;background:#1e9e4a;color:#fff;margin-top:10px;font-weight:700}
+.ghost{background:#eee;color:#222}
+.danger{background:#c62828;color:#fff}
+.who{font-size:16px;font-weight:500;color:#444;margin:0 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pope Christmas</h1>
+  <div class="hint">Tap a box to mark bought. Pencil to write the gift.</div>
+</header>
+<div class="board" id="board"></div>
+<div class="add-row">
+  <button class="add-person" id="addPerson" type="button"><span>+</span> Person</button>
+</div>
+<div id="sheet" class="sheet" hidden>
+  <form id="form" action="#">
+    <h2 id="sheetTitle"></h2>
+    <p class="who" id="sheetWho" hidden></p>
+    <label id="nameLbl" for="name">Name</label>
+    <input id="name" type="text" autocomplete="off">
+    <label id="giftLbl" for="gift" hidden>Gift</label>
+    <textarea id="gift" hidden></textarea>
+    <button class="big" type="submit" id="save">Save</button>
+    <button class="big ghost" type="button" id="cancel">Cancel</button>
+    <button class="big danger" type="button" id="remove" hidden>Delete</button>
+  </form>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

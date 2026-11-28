@@ -1,0 +1,10 @@
+{
+  "name": "Pope Christmas",
+  "short_name": "Pope Christmas",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e9e4a",
+  "lang": "en"
+}
