@@ -26,6 +26,7 @@ header{
 }
 header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
 .hint{font-size:14px;font-weight:500;opacity:.9;margin-top:4px}
+.legend{font-size:14px;font-weight:700;margin-top:8px}
 .board{padding:12px 12px 24px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .grid{
   display:grid;
@@ -88,6 +89,7 @@ header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
   display:flex;align-items:center;justify-content:center;
 }
 .cell.red{background:#ffcdd2;border:3px solid #c62828;color:#7f1d1d}
+.cell.orange{background:#ffe0b2;border:3px solid #ef6c00;color:#e65100}
 .cell.green{background:#c8e6c9;border:3px solid #1e9e4a;color:#14532d}
 .cell .dot{
   position:absolute;top:6px;left:8px;font-size:12px;font-weight:700;letter-spacing:.2px;
@@ -133,7 +135,8 @@ header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
 <body>
 <header>
   <h1>Pope Christmas</h1>
-  <div class="hint">Tap a box to mark bought. Pencil to write the gift.</div>
+  <div class="legend">🔴 Mangler &nbsp; 🟠 Vet hva &nbsp; 🟢 Kjøpt</div>
+  <div class="hint">Tap a box to change color. Pencil to write the gift.</div>
 </header>
 <div class="board" id="board"></div>
 <div class="add-row">
@@ -152,6 +155,6 @@ header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
     <button class="big danger" type="button" id="remove" hidden>Delete</button>
   </form>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

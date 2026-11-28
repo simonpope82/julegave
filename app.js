@@ -22,7 +22,18 @@ function load() {
 
 let S = load();
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
-const giftOf = (pid, gid) => Object.assign({ bought: false, text: '', tip: '', tipLink: '' }, S.gifts[cellKey(pid, gid)] || {});
+const LABELS = { red: 'Mangler', orange: 'Vet hva', green: 'Kjøpt' };
+const CYCLE = { red: 'orange', orange: 'green', green: 'red' };
+function statusOf(gift) {
+  if (gift.status === 'orange' || gift.status === 'green' || gift.status === 'red') return gift.status;
+  if (gift.bought) return 'green';
+  return 'red';
+}
+const giftOf = (pid, gid) => {
+  const g = Object.assign({ status: 'red', text: '', tip: '', tipLink: '' }, S.gifts[cellKey(pid, gid)] || {});
+  g.status = statusOf(g);
+  return g;
+};
 
 let mode = null;
 let edit = null;
@@ -40,8 +51,8 @@ function render() {
     h += `<button class="person" type="button" data-edit-person="${esc(p.id)}">${esc(p.name)}<span class="edit" aria-hidden="true">✏️</span></button>`;
     S.givers.forEach((g) => {
       const gift = giftOf(p.id, g.id);
-      const cls = gift.bought ? 'green' : 'red';
-      const mark = gift.bought ? 'Bought' : 'To buy';
+      const cls = gift.status;
+      const mark = LABELS[cls];
       const text = gift.text ? esc(gift.text) : '';
       const tip = gift.tip ? `<span class="tip">${esc(gift.tip)}</span>` : '';
       const search = gift.text ? `<span class="search" data-prisjakt="${esc(gift.text)}" role="link" aria-label="Search price on Prisjakt">🔍</span>` : '';
@@ -143,7 +154,10 @@ function applySave(e) {
   } else if (mode === 'editGift') {
     const key = cellKey(edit.pid, edit.gid);
     const cur = giftOf(edit.pid, edit.gid);
-    S.gifts[key] = { bought: cur.bought, text: $('gift').value.trim(), tip: cur.tip || '', tipLink: cur.tipLink || '' };
+    const text = $('gift').value.trim();
+    let status = statusOf(cur);
+    if (text && status === 'red') status = 'orange';
+    S.gifts[key] = { status, text, tip: cur.tip || '', tipLink: cur.tipLink || '' };
   }
   save();
   closeSheet();
@@ -205,7 +219,7 @@ document.addEventListener('click', (e) => {
   if (cell) {
     const key = cellKey(cell.dataset.pid, cell.dataset.gid);
     const cur = giftOf(cell.dataset.pid, cell.dataset.gid);
-    S.gifts[key] = { bought: !cur.bought, text: cur.text || '', tip: cur.tip || '', tipLink: cur.tipLink || '' };
+    S.gifts[key] = { status: CYCLE[statusOf(cur)], text: cur.text || '', tip: cur.tip || '', tipLink: cur.tipLink || '' };
     save();
     render();
     if (navigator.vibrate) navigator.vibrate(20);
