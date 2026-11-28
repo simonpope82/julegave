@@ -434,7 +434,7 @@ function renderPad() {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
   $('pad').innerHTML = keys.map((key) => {
     if (key === '') return '<div></div>';
-    if (key === 'del') return '<button type="button" data-pad="del" aria-label="Delete">⌫</button>';
+    if (key === 'del') return '<button type="button" data-pad="del" aria-label="Delete">←</button>';
     return `<button type="button" data-pad="${key}">${key}</button>`;
   }).join('');
 }
