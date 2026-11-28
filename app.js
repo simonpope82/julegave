@@ -22,10 +22,10 @@ function load() {
 
 let S = load();
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
-const LABELS = { red: 'Mangler', orange: 'Vet hva', green: 'Kjøpt' };
-const CYCLE = { red: 'orange', orange: 'green', green: 'red' };
+const LABELS = { red: 'Mangler', orange: 'Vet hva', green: 'Kjøpt', off: 'Ingen gave' };
+const CYCLE = { red: 'orange', orange: 'green', green: 'red', off: 'red' };
 function statusOf(gift) {
-  if (gift.status === 'orange' || gift.status === 'green' || gift.status === 'red') return gift.status;
+  if (gift.status === 'orange' || gift.status === 'green' || gift.status === 'red' || gift.status === 'off') return gift.status;
   if (gift.bought) return 'green';
   return 'red';
 }
@@ -53,12 +53,15 @@ function render() {
       const gift = giftOf(p.id, g.id);
       const cls = gift.status;
       const mark = LABELS[cls];
-      const text = gift.text ? esc(gift.text) : '';
-      const tip = gift.tip ? `<span class="tip">${esc(gift.tip)}</span>` : '';
-      const search = gift.text ? `<span class="search" data-prisjakt="${esc(gift.text)}" role="link" aria-label="Search price on Prisjakt">🔍</span>` : '';
-      h += `<button class="cell ${cls}" type="button" data-pid="${esc(p.id)}" data-gid="${esc(g.id)}" aria-label="${esc(p.name)} from ${esc(g.name)}: ${mark}${gift.text ? ', ' + gift.text : ''}">
+      const off = gift.status === 'off';
+      const text = !off && gift.text ? esc(gift.text) : '';
+      const tip = !off && gift.tip ? `<span class="tip">${esc(gift.tip)}</span>` : '';
+      const search = !off && gift.text ? `<span class="search" data-prisjakt="${esc(gift.text)}" role="link" aria-label="Search price on Prisjakt">🔍</span>` : '';
+      const noBtn = off ? '' : `<span class="nogift" data-no-gift="1" aria-label="Ingen gave">✖</span>`;
+      h += `<button class="cell ${cls}" type="button" data-pid="${esc(p.id)}" data-gid="${esc(g.id)}" aria-label="${esc(p.name)} from ${esc(g.name)}: ${mark}${!off && gift.text ? ', ' + gift.text : ''}">
         <span class="dot">${mark}</span>
         <span class="txtwrap"><span class="txt">${text}</span>${tip}</span>
+        ${noBtn}
         ${search}
         <span class="pencil" data-edit-gift="1" aria-label="Write gift">✏️</span>
       </button>`;
@@ -90,6 +93,7 @@ function openSheet(nextMode, nextEdit) {
   giftLbl.hidden = true;
   who.hidden = true;
   remove.hidden = true;
+  $('noGift').hidden = true;
   name.value = '';
   gift.value = '';
 
@@ -126,6 +130,8 @@ function openSheet(nextMode, nextEdit) {
     giftLbl.hidden = false;
     giftLbl.textContent = 'What to buy';
     gift.value = giftData.text || '';
+    $('noGift').hidden = false;
+    $('noGift').textContent = giftData.status === 'off' ? 'Give a gift' : '✖ Ingen gave';
   }
   $('sheet').hidden = false;
   setTimeout(() => (mode === 'editGift' ? gift : name).focus(), 50);
@@ -156,7 +162,7 @@ function applySave(e) {
     const cur = giftOf(edit.pid, edit.gid);
     const text = $('gift').value.trim();
     let status = statusOf(cur);
-    if (text && status === 'red') status = 'orange';
+    if (text && (status === 'red' || status === 'off')) status = 'orange';
     S.gifts[key] = { status, text, tip: cur.tip || '', tipLink: cur.tipLink || '' };
   }
   save();
@@ -183,11 +189,41 @@ function applyDelete() {
   render();
 }
 
+function writeGift(pid, gid, fields) {
+  const cur = giftOf(pid, gid);
+  S.gifts[cellKey(pid, gid)] = {
+    status: fields.status != null ? fields.status : cur.status,
+    text: cur.text || '',
+    tip: cur.tip || '',
+    tipLink: cur.tipLink || '',
+    ...fields
+  };
+  save();
+  render();
+}
+
+function applyNoGift() {
+  if (mode !== 'editGift' || !edit) return;
+  const cur = giftOf(edit.pid, edit.gid);
+  const next = statusOf(cur) === 'off' ? (cur.text ? 'orange' : 'red') : 'off';
+  writeGift(edit.pid, edit.gid, { status: next });
+  closeSheet();
+}
+
 document.addEventListener('click', (e) => {
   const addGiver = e.target.closest('#addGiver');
   if (addGiver) return openSheet('addGiver');
   const addPerson = e.target.closest('#addPerson');
   if (addPerson) return openSheet('addPerson');
+  const noGift = e.target.closest('[data-no-gift]');
+  if (noGift) {
+    e.preventDefault();
+    e.stopPropagation();
+    const cell = noGift.closest('.cell');
+    writeGift(cell.dataset.pid, cell.dataset.gid, { status: 'off' });
+    if (navigator.vibrate) navigator.vibrate(20);
+    return;
+  }
   const search = e.target.closest('[data-prisjakt]');
   if (search) {
     e.preventDefault();
@@ -219,7 +255,9 @@ document.addEventListener('click', (e) => {
   if (cell) {
     const key = cellKey(cell.dataset.pid, cell.dataset.gid);
     const cur = giftOf(cell.dataset.pid, cell.dataset.gid);
-    S.gifts[key] = { status: CYCLE[statusOf(cur)], text: cur.text || '', tip: cur.tip || '', tipLink: cur.tipLink || '' };
+    const now = statusOf(cur);
+    const next = now === 'off' ? (cur.text ? 'orange' : 'red') : CYCLE[now];
+    S.gifts[key] = { status: next, text: cur.text || '', tip: cur.tip || '', tipLink: cur.tipLink || '' };
     save();
     render();
     if (navigator.vibrate) navigator.vibrate(20);
@@ -228,6 +266,7 @@ document.addEventListener('click', (e) => {
 
 $('form').addEventListener('submit', applySave);
 $('cancel').addEventListener('click', closeSheet);
+$('noGift').addEventListener('click', applyNoGift);
 $('remove').addEventListener('click', applyDelete);
 $('sheet').addEventListener('click', (e) => {
   if (e.target.id === 'sheet') closeSheet();

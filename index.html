@@ -91,16 +91,18 @@ header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
 .cell.red{background:#ffcdd2;border:3px solid #c62828;color:#7f1d1d}
 .cell.orange{background:#ffe0b2;border:3px solid #ef6c00;color:#e65100}
 .cell.green{background:#c8e6c9;border:3px solid #1e9e4a;color:#14532d}
+.cell.off{background:#e0e0e0;border:3px solid #9e9e9e;color:#616161}
 .cell .dot{
   position:absolute;top:6px;left:8px;font-size:12px;font-weight:700;letter-spacing:.2px;
 }
-.cell .pencil,.cell .search{
+.cell .pencil,.cell .search,.cell .nogift{
   position:absolute;bottom:2px;
   border:0;background:#fff8;border-radius:10px;
   font-size:18px;padding:6px 8px;line-height:1;
 }
 .cell .pencil{right:2px}
 .cell .search{right:36px}
+.cell .nogift{left:2px}
 .cell .tip{display:block;font-size:13px;font-weight:500;margin-top:4px;opacity:.85}
 .cell .txtwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4px}
 
@@ -135,8 +137,8 @@ header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
 <body>
 <header>
   <h1>Pope Christmas</h1>
-  <div class="legend">🔴 Mangler &nbsp; 🟠 Vet hva &nbsp; 🟢 Kjøpt</div>
-  <div class="hint">Tap a box to change color. Pencil to write the gift.</div>
+  <div class="legend">🔴 Mangler &nbsp; 🟠 Vet hva &nbsp; 🟢 Kjøpt &nbsp; ✖ Ingen gave</div>
+  <div class="hint">Tap a box to change color. Pencil to write the gift. ✖ means no gift.</div>
 </header>
 <div class="board" id="board"></div>
 <div class="add-row">
@@ -152,9 +154,10 @@ header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:.2px}
     <textarea id="gift" hidden></textarea>
     <button class="big" type="submit" id="save">Save</button>
     <button class="big ghost" type="button" id="cancel">Cancel</button>
+    <button class="big ghost" type="button" id="noGift" hidden>✖ Ingen gave</button>
     <button class="big danger" type="button" id="remove" hidden>Delete</button>
   </form>
 </div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
